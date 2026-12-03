@@ -1,0 +1,75 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:2:1-27:12
+INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:2:1-27:12
+INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:2:1-27:12
+INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:2:1-27:12
+	package
+		INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:2:11-69
+uses-feature#android.software.leanback
+ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:4:5-87
+	android:required
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:4:60-84
+	android:name
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:4:19-59
+uses-feature#android.hardware.touchscreen
+ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:5:5-90
+	android:required
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:5:63-87
+	android:name
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:5:19-62
+uses-permission#android.permission.WRITE_SECURE_SETTINGS
+ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:8:5-9:94
+	xmlns:tools
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:9:9-55
+	tools:ignore
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:9:56-91
+	android:name
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:8:22-77
+application
+ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:11:5-26:19
+INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:11:5-26:19
+	android:extractNativeLibs
+		INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml
+	android:label
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:15:9-41
+	android:icon
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:14:9-40
+	android:allowBackup
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:12:9-36
+	android:banner
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:13:9-42
+	android:theme
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:16:9-71
+activity#com.vondor.dnstoggle.MainActivity
+ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:17:9-25:20
+	android:excludeFromRecents
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:20:13-46
+	android:exported
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:19:13-36
+	android:name
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:18:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LEANBACK_LAUNCHER
+ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:21:13-24:29
+action#android.intent.action.MAIN
+ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:22:17-69
+	android:name
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:22:25-66
+category#android.intent.category.LEANBACK_LAUNCHER
+ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:23:17-86
+	android:name
+		ADDED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml:23:27-83
+uses-sdk
+INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml
+INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/AndroidManifest.xml

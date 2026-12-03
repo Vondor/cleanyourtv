@@ -30,6 +30,8 @@
   "show_network_pill": false,
   "focus_overshoot": false,
   "hidden_apps": [
-    "com.mediatek.wwtv.mediaplayer"
+    "com.mediatek.wwtv.mediaplayer",
+    "com.mediatek.wwtv.tvcenter",
+    "com.mitv.gallery"
   ]
 }

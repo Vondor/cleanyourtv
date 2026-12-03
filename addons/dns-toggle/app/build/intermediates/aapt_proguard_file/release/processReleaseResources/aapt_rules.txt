@@ -1,0 +1,1 @@
+-keep class com.vondor.dnstoggle.MainActivity { <init>(); }

@@ -1,0 +1,10 @@
+com.vondor.dnstoggle.MainActivity:
+    static final java.lang.String HOST
+com.vondor.dnstoggle.R$drawable
+com.vondor.dnstoggle.R$string:
+    private void <init>()
+com.vondor.dnstoggle.R
+com.vondor.dnstoggle.MainActivity:
+    public static void flip()
+    public static void lambda$onCreate$0()
+com.vondor.dnstoggle.R$string

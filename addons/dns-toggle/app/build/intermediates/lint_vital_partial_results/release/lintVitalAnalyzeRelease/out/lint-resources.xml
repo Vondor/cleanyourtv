@@ -1,0 +1,4 @@
+http://schemas.android.com/apk/res-auto;;${\:app*release*MAIN*sourceProvider*0*resDir*0}/drawable-nodpi/banner.webp,${\:app*release*MAIN*sourceProvider*0*resDir*0}/values/strings.xml,+drawable:banner,0,F;+string:app_name,1,V400020037,3000020063,;"AdGuard DNS";state_off,1,V4000400b7,5400040107,;"Werbefilter ist AUS
+(normales DNS vom Router)";turn_on,1,V40006013d,2f00060168,;"Einschalten";turn_off,1,V40005010c,3000050138,;"Ausschalten";no_permission,1,V40007016d,a700070210,;"Keine Berechtigung. Am PC einmal ausführen\:
+adb shell pm grant com.vondor.dnstoggle android.permission.WRITE_SECURE_SETTINGS";state_on,1,V400030068,4e000300b2,;"Werbefilter ist AN
+(dns.adguard-dns.com)";

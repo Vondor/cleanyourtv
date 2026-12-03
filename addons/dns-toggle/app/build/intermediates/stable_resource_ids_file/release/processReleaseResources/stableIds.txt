@@ -1,0 +1,7 @@
+com.vondor.dnstoggle:string/turn_on = 0x7f020005
+com.vondor.dnstoggle:string/state_on = 0x7f020003
+com.vondor.dnstoggle:string/no_permission = 0x7f020001
+com.vondor.dnstoggle:string/state_off = 0x7f020002
+com.vondor.dnstoggle:string/app_name = 0x7f020000
+com.vondor.dnstoggle:string/turn_off = 0x7f020004
+com.vondor.dnstoggle:drawable/banner = 0x7f010000

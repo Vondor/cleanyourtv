@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AdGuard DNS</string>
+    <string name="no_permission">Keine Berechtigung. Am PC einmal ausführen:\nadb shell pm grant com.vondor.dnstoggle android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="state_off">Werbefilter ist AUS\n(normales DNS vom Router)</string>
+    <string name="state_on">Werbefilter ist AN\n(dns.adguard-dns.com)</string>
+    <string name="turn_off">Ausschalten</string>
+    <string name="turn_on">Einschalten</string>
+</resources>
