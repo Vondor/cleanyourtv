@@ -146,44 +146,26 @@ final class WallpaperPlayer {
 
     void start() {
         active = true;
-        if (videoPlayer != null && !videoPlayer.isPlaying()) videoPlayer.start();
+        if (video != null) startVideo();
         update();
     }
 
     void stop() {
         active = false;
-        if (videoPlayer != null && videoPlayer.isPlaying()) videoPlayer.pause();
+        // The hardware decoder goes back to the app being opened (Netflix and others reclaim it anyway, which ended
+        // the loop for good before); start() prepares a new player on the same surface when Home comes back.
+        if (video != null) releasePlayer();
     }
 
-    /** A TextureView under everything with a looping, muted MediaPlayer; no audio focus is taken. */
+    /** A TextureView under everything; the looping, muted MediaPlayer lives only while Home is visible. */
     private void setUpVideo(Context context) {
         videoView = new TextureView(context);
         videoView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         videoView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override public void onSurfaceTextureAvailable(SurfaceTexture texture, int w, int h) {
                 if (closed) return;
-                try {
-                    videoSurface = new Surface(texture);
-                    videoPlayer = new MediaPlayer();
-                    videoPlayer.setDataSource(video.getPath());
-                    videoPlayer.setSurface(videoSurface);
-                    videoPlayer.setLooping(true);
-                    videoPlayer.setVolume(0f, 0f);
-                    videoPlayer.setOnPreparedListener(mp -> {
-                        root.setBackground(null);
-                        if (active && !closed) mp.start();
-                    });
-                    videoPlayer.setOnErrorListener((mp, what, extra) -> {
-                        Log.w("TvHome.Wallpaper", "Video wallpaper failed: " + what + "/" + extra);
-                        releaseVideo();
-                        root.setBackgroundColor(backgroundColor);
-                        return true;
-                    });
-                    videoPlayer.prepareAsync();
-                } catch (Exception failure) {
-                    Log.w("TvHome.Wallpaper", "Video wallpaper unreadable: " + video.getName(), failure);
-                    releaseVideo();
-                }
+                videoSurface = new Surface(texture);
+                startVideo();
             }
             @Override public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int w, int h) { }
             @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
@@ -196,11 +178,43 @@ final class WallpaperPlayer {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
-    private void releaseVideo() {
+    private void startVideo() {
+        if (!active || closed || videoSurface == null || videoPlayer != null) return;
+        try {
+            MediaPlayer player = new MediaPlayer();
+            videoPlayer = player;
+            player.setDataSource(video.getPath());
+            player.setSurface(videoSurface);
+            player.setLooping(true);
+            player.setVolume(0f, 0f);
+            player.setOnPreparedListener(mp -> {
+                if (mp != videoPlayer) return;
+                root.setBackground(null);
+                if (active && !closed) mp.start();
+            });
+            player.setOnErrorListener((mp, what, extra) -> {
+                Log.w("TvHome.Wallpaper", "Video wallpaper stopped: " + what + "/" + extra);
+                if (mp == videoPlayer) releasePlayer();
+                // Try again once Home is in front; a decoder another app held is usually free by then.
+                if (active && !closed) root.postDelayed(this::startVideo, 1000);
+                return true;
+            });
+            player.prepareAsync();
+        } catch (Exception failure) {
+            Log.w("TvHome.Wallpaper", "Video wallpaper unreadable: " + video.getName(), failure);
+            releasePlayer();
+        }
+    }
+
+    private void releasePlayer() {
         if (videoPlayer != null) {
             try { videoPlayer.release(); } catch (Exception ignored) { }
             videoPlayer = null;
         }
+    }
+
+    private void releaseVideo() {
+        releasePlayer();
         if (videoSurface != null) {
             videoSurface.release();
             videoSurface = null;
