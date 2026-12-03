@@ -29,6 +29,13 @@ final class WindowMode {
     private final boolean enabled;
     private final long idleMs;
     private final Map<View, Float> saved = new HashMap<>();
+    private java.util.function.Consumer<Boolean> sound;
+    private boolean soundOn = true;
+
+    /** Fork: told true while the bare window shows (play the video's own sound), false when the UI is back. */
+    void setSoundListener(java.util.function.Consumer<Boolean> listener) { sound = listener; if (hidden) tellSound(true); }
+
+    private void tellSound(boolean on) { if (sound != null && soundOn) sound.accept(on); else if (sound != null && !on) sound.accept(false); }
     private boolean hidden;
     private boolean swallowUp;
     private boolean resumed;
@@ -49,6 +56,7 @@ final class WindowMode {
                 try (FileInputStream in = new FileInputStream(f)) { int n = 0; while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; } }
                 JSONObject json = new JSONObject(new String(b, StandardCharsets.UTF_8));
                 on = json.optBoolean("window_mode", false);
+                soundOn = json.optBoolean("window_mode_sound", true);
                 idle = Math.max(0, json.optLong("window_mode_idle_s", 60)) * 1000L;
             }
         } catch (Exception ignored) {
@@ -91,6 +99,7 @@ final class WindowMode {
     private void hide(boolean animate) {
         if (!enabled || hidden) return;
         hidden = true;
+        tellSound(true);
         root.removeCallbacks(hideLater);
         for (int i = 0; i < root.getChildCount(); i++) {
             View v = root.getChildAt(i);
@@ -134,6 +143,7 @@ final class WindowMode {
     }
 
     private void show() {
+        tellSound(false);
         root.removeCallbacks(reapply);
         root.getViewTreeObserver().removeOnPreDrawListener(keepHidden);
         hidden = false;

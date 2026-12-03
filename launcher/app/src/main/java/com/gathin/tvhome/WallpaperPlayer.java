@@ -71,6 +71,23 @@ final class WallpaperPlayer {
     private File video;
     private TextureView videoView;
     private MediaPlayer videoPlayer;
+    /** Fork: the video's own sound, faded in while Home shows the bare window (WindowMode). */
+    private float volume, volumeTarget;
+    private final Runnable volumeStep = this::stepVolume;
+
+    void setSound(boolean on) {
+        volumeTarget = on ? 1f : 0f;
+        root.removeCallbacks(volumeStep);
+        root.post(volumeStep);
+    }
+
+    private void stepVolume() {
+        float step = 0.05f;
+        if (Math.abs(volume - volumeTarget) <= step) volume = volumeTarget;
+        else volume += volume < volumeTarget ? step : -step;
+        if (videoPlayer != null) try { videoPlayer.setVolume(volume, volume); } catch (Exception ignored) { }
+        if (volume != volumeTarget) root.postDelayed(volumeStep, 35);
+    }
     private Surface videoSurface;
 
     WallpaperPlayer(Context context, FrameLayout root, Config config) {
@@ -188,7 +205,7 @@ final class WallpaperPlayer {
             player.setDataSource(video.getPath());
             player.setSurface(videoSurface);
             player.setLooping(true);
-            player.setVolume(0f, 0f);
+            player.setVolume(volume, volume);
             player.setOnPreparedListener(mp -> {
                 if (mp != videoPlayer) return;
                 root.setBackground(null);
