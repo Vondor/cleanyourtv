@@ -58,11 +58,12 @@ final class WindowMode {
         idleMs = idle;
         if (enabled) {
             try { context.registerReceiver(screenOn, new IntentFilter(Intent.ACTION_SCREEN_ON)); } catch (Exception ignored) { }
-            root.post(() -> hide(false));
+            if (!startedOnce) { startedOnce = true; root.post(() -> hide(false)); }
         }
     }
 
     void destroy(Context context) {
+        root.getViewTreeObserver().removeOnPreDrawListener(keepHidden);
         root.removeCallbacks(hideLater);
         if (enabled) try { context.unregisterReceiver(screenOn); } catch (Exception ignored) { }
     }
@@ -98,12 +99,30 @@ final class WindowMode {
             saved.put(v, v.getAlpha());
             if (animate) v.animate().alpha(0f).setDuration(FADE_MS).start(); else v.setAlpha(0f);
         }
+        root.getViewTreeObserver().removeOnPreDrawListener(keepHidden);
+        if (!animate) root.getViewTreeObserver().addOnPreDrawListener(keepHidden);
+        else root.postDelayed(() -> { if (hidden) root.getViewTreeObserver().addOnPreDrawListener(keepHidden); }, FADE_MS + 50);
         root.postDelayed(reapply, 900);
         root.postDelayed(reapply, 2500);
     }
 
     /** Views that animate themselves in after start-up (the glass highlight) are faded out again. */
     private final Runnable reapply = this::reapplyHide;
+    /** While hidden, anything that fades itself back in (the glass focus highlight after a resume) is kept at 0. */
+    private final android.view.ViewTreeObserver.OnPreDrawListener keepHidden = () -> { reapplyNow(); return true; };
+    /** Only the first Home of this process starts bare; a recreate (theme or wallpaper change) keeps the UI. */
+    private static boolean startedOnce;
+
+    private void reapplyNow() {
+        if (!hidden) return;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View v = root.getChildAt(i);
+            if (WALLPAPER_TAG.equals(v.getTag()) || v.getAlpha() == 0f) continue;
+            if (!saved.containsKey(v)) saved.put(v, v.getAlpha());
+            v.animate().cancel();
+            v.setAlpha(0f);
+        }
+    }
 
     private void reapplyHide() {
         if (!hidden) return;
@@ -118,6 +137,7 @@ final class WindowMode {
 
     private void show() {
         root.removeCallbacks(reapply);
+        root.getViewTreeObserver().removeOnPreDrawListener(keepHidden);
         hidden = false;
         for (int i = 0; i < root.getChildCount(); i++) {
             View v = root.getChildAt(i);
