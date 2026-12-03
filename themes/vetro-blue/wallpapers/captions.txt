@@ -3,4 +3,4 @@ wallpaper.jpg	Blau
 2-Dunkelgrau.jpg	Dunkelgrau
 3-Dunkelgruen.jpg	Dunkelgrün
 4-Gruen.jpg	Grün
-5-Kamin.jpg	Kamin
+5-Kamin.mp4	Kamin

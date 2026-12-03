@@ -5,6 +5,10 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.SurfaceTexture;
+import android.media.MediaPlayer;
+import android.view.Surface;
+import android.view.TextureView;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -63,6 +67,11 @@ final class WallpaperPlayer {
     private final String latitude, longitude;
     private LocalDate sunDay;
     private int[] sun;
+    /** Fork: a chosen .mp4 plays as a silent loop instead of a picture. Null when the wallpaper is a picture. */
+    private File video;
+    private TextureView videoView;
+    private MediaPlayer videoPlayer;
+    private Surface videoSurface;
 
     WallpaperPlayer(Context context, FrameLayout root, Config config) {
         this.root = root;
@@ -93,6 +102,11 @@ final class WallpaperPlayer {
         names = config.wallpaperCaptions && config.wallpaperEnabled && !files.isEmpty()
                 ? WallpaperCaptions.read(files.get(0).getParentFile()) : Collections.emptyMap();
         caption = names.isEmpty() ? null : makeCaption(context, root);
+        if (config.wallpaperEnabled && files.size() == 1 && WallpaperRotation.isVideo(files.get(0))) {
+            video = files.get(0);
+            files.clear();   // the picture rotation has nothing to do
+            setUpVideo(context);
+        }
         if (config.wallpaperEnabled && !files.isEmpty()) {
             root.addView(image, 0, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -132,11 +146,65 @@ final class WallpaperPlayer {
 
     void start() {
         active = true;
+        if (videoPlayer != null && !videoPlayer.isPlaying()) videoPlayer.start();
         update();
     }
 
     void stop() {
         active = false;
+        if (videoPlayer != null && videoPlayer.isPlaying()) videoPlayer.pause();
+    }
+
+    /** A TextureView under everything with a looping, muted MediaPlayer; no audio focus is taken. */
+    private void setUpVideo(Context context) {
+        videoView = new TextureView(context);
+        videoView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        videoView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            @Override public void onSurfaceTextureAvailable(SurfaceTexture texture, int w, int h) {
+                if (closed) return;
+                try {
+                    videoSurface = new Surface(texture);
+                    videoPlayer = new MediaPlayer();
+                    videoPlayer.setDataSource(video.getPath());
+                    videoPlayer.setSurface(videoSurface);
+                    videoPlayer.setLooping(true);
+                    videoPlayer.setVolume(0f, 0f);
+                    videoPlayer.setOnPreparedListener(mp -> {
+                        root.setBackground(null);
+                        if (active && !closed) mp.start();
+                    });
+                    videoPlayer.setOnErrorListener((mp, what, extra) -> {
+                        Log.w("TvHome.Wallpaper", "Video wallpaper failed: " + what + "/" + extra);
+                        releaseVideo();
+                        root.setBackgroundColor(backgroundColor);
+                        return true;
+                    });
+                    videoPlayer.prepareAsync();
+                } catch (Exception failure) {
+                    Log.w("TvHome.Wallpaper", "Video wallpaper unreadable: " + video.getName(), failure);
+                    releaseVideo();
+                }
+            }
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int w, int h) { }
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
+                releaseVideo();
+                return true;
+            }
+            @Override public void onSurfaceTextureUpdated(SurfaceTexture texture) { }
+        });
+        root.addView(videoView, 0, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void releaseVideo() {
+        if (videoPlayer != null) {
+            try { videoPlayer.release(); } catch (Exception ignored) { }
+            videoPlayer = null;
+        }
+        if (videoSurface != null) {
+            videoSurface.release();
+            videoSurface = null;
+        }
     }
 
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */
@@ -164,6 +232,7 @@ final class WallpaperPlayer {
     void close() {
         active = false;
         closed = true;
+        releaseVideo();
         decoder.shutdownNow();
     }
 
