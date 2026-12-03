@@ -1,0 +1,132 @@
+package com.gathin.tvhome;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Fork: "window mode". Home shows only the wallpaper (the window view) at start-up, after the screen comes back
+ * on, and after {@code window_mode_idle_s} seconds without a key. The first key press fades the clock, buttons and
+ * tiles back in and is otherwise swallowed. Off unless the theme's config.json sets "window_mode": true.
+ */
+final class WindowMode {
+    static final String WALLPAPER_TAG = "wallpaper";
+    private static final long FADE_MS = 700;
+
+    private final ViewGroup root;
+    private final boolean enabled;
+    private final long idleMs;
+    private final Map<View, Float> saved = new HashMap<>();
+    private boolean hidden;
+    private boolean swallowUp;
+    private boolean resumed;
+    private final Runnable hideLater = () -> hide(true);
+    private final BroadcastReceiver screenOn = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { hide(false); }
+    };
+
+    WindowMode(Context context, ViewGroup root) {
+        this.root = root;
+        boolean on = false;
+        long idle = 60_000L;
+        try {
+            File dir = Config.dir(context);
+            File f = dir == null ? null : new File(dir, "config.json");
+            if (f != null && f.isFile() && f.length() < 64 * 1024) {
+                byte[] b = new byte[(int) f.length()];
+                try (FileInputStream in = new FileInputStream(f)) { int n = 0; while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; } }
+                JSONObject json = new JSONObject(new String(b, StandardCharsets.UTF_8));
+                on = json.optBoolean("window_mode", false);
+                idle = Math.max(0, json.optLong("window_mode_idle_s", 60)) * 1000L;
+            }
+        } catch (Exception ignored) {
+            // no overlay, or not JSON: stay off
+        }
+        enabled = on;
+        idleMs = idle;
+        if (enabled) {
+            try { context.registerReceiver(screenOn, new IntentFilter(Intent.ACTION_SCREEN_ON)); } catch (Exception ignored) { }
+            root.post(() -> hide(false));
+        }
+    }
+
+    void destroy(Context context) {
+        root.removeCallbacks(hideLater);
+        if (enabled) try { context.unregisterReceiver(screenOn); } catch (Exception ignored) { }
+    }
+
+    void onResume() { resumed = true; poke(); }
+
+    void onPause() { resumed = false; root.removeCallbacks(hideLater); }
+
+    /** Any user interaction restarts the idle countdown. */
+    void poke() {
+        root.removeCallbacks(hideLater);
+        if (enabled && resumed && !hidden && idleMs > 0) root.postDelayed(hideLater, idleMs);
+    }
+
+    /** True when the key was used to bring the UI back (or is the matching release). */
+    boolean consume(KeyEvent event) {
+        if (!enabled) return false;
+        int code = event.getKeyCode();
+        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE) return false;
+        if (hidden && event.getAction() == KeyEvent.ACTION_DOWN) { show(); swallowUp = true; return true; }
+        if (swallowUp && event.getAction() == KeyEvent.ACTION_UP) { swallowUp = false; return true; }
+        return false;
+    }
+
+    private void hide(boolean animate) {
+        if (!enabled || hidden) return;
+        hidden = true;
+        root.removeCallbacks(hideLater);
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View v = root.getChildAt(i);
+            if (WALLPAPER_TAG.equals(v.getTag())) continue;
+            v.animate().cancel();
+            saved.put(v, v.getAlpha());
+            if (animate) v.animate().alpha(0f).setDuration(FADE_MS).start(); else v.setAlpha(0f);
+        }
+        root.postDelayed(reapply, 900);
+        root.postDelayed(reapply, 2500);
+    }
+
+    /** Views that animate themselves in after start-up (the glass highlight) are faded out again. */
+    private final Runnable reapply = this::reapplyHide;
+
+    private void reapplyHide() {
+        if (!hidden) return;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View v = root.getChildAt(i);
+            if (WALLPAPER_TAG.equals(v.getTag()) || v.getAlpha() == 0f) continue;
+            if (!saved.containsKey(v)) saved.put(v, v.getAlpha());
+            v.animate().cancel();
+            v.animate().alpha(0f).setDuration(200).start();
+        }
+    }
+
+    private void show() {
+        root.removeCallbacks(reapply);
+        hidden = false;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View v = root.getChildAt(i);
+            if (WALLPAPER_TAG.equals(v.getTag())) continue;
+            v.animate().cancel();
+            Float a = saved.get(v);
+            v.animate().alpha(a == null ? 1f : a).setDuration(FADE_MS).start();
+        }
+        saved.clear();
+        poke();
+    }
+}

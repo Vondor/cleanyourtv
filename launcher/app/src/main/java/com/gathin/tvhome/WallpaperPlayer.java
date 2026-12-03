@@ -108,6 +108,7 @@ final class WallpaperPlayer {
             setUpVideo(context);
         }
         if (config.wallpaperEnabled && !files.isEmpty()) {
+            image.setTag(WindowMode.WALLPAPER_TAG);
             root.addView(image, 0, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             showFirst();
@@ -174,6 +175,7 @@ final class WallpaperPlayer {
             }
             @Override public void onSurfaceTextureUpdated(SurfaceTexture texture) { }
         });
+        videoView.setTag(WindowMode.WALLPAPER_TAG);
         root.addView(videoView, 0, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
