@@ -58,7 +58,7 @@ final class WindowMode {
         idleMs = idle;
         if (enabled) {
             try { context.registerReceiver(screenOn, new IntentFilter(Intent.ACTION_SCREEN_ON)); } catch (Exception ignored) { }
-            if (!startedOnce) { startedOnce = true; root.post(() -> hide(false)); }
+            root.post(() -> hide(false));   // also after a wallpaper change: a preview of the window
         }
     }
 
@@ -110,8 +110,6 @@ final class WindowMode {
     private final Runnable reapply = this::reapplyHide;
     /** While hidden, anything that fades itself back in (the glass focus highlight after a resume) is kept at 0. */
     private final android.view.ViewTreeObserver.OnPreDrawListener keepHidden = () -> { reapplyNow(); return true; };
-    /** Only the first Home of this process starts bare; a recreate (theme or wallpaper change) keeps the UI. */
-    private static boolean startedOnce;
 
     private void reapplyNow() {
         if (!hidden) return;
