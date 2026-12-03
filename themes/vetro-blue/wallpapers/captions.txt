@@ -1,0 +1,6 @@
+wallpaper.jpg	Blau
+1-Schwarz.jpg	Schwarz
+2-Dunkelgrau.jpg	Dunkelgrau
+3-Dunkelgruen.jpg	Dunkelgrün
+4-Gruen.jpg	Grün
+5-Kamin.jpg	Kamin

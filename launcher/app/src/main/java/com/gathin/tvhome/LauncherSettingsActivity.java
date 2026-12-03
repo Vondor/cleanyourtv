@@ -46,6 +46,10 @@ public final class LauncherSettingsActivity extends Activity {
     private boolean animations;
     private boolean advancedEffects;
 
+    /** Fork: open straight into the wallpaper picker and close with it (the Background pill). */
+    static final String EXTRA_PICK_WALLPAPER = "pick_wallpaper";
+    private boolean pickOnly;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -173,6 +177,12 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
         refresh();
+        pickOnly = getIntent().getBooleanExtra(EXTRA_PICK_WALLPAPER, false);
+        if (pickOnly) {
+            findViewById(android.R.id.content).setAlpha(0f);
+            showWallpaperPicker();
+            return;
+        }
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
     }
@@ -191,7 +201,13 @@ public final class LauncherSettingsActivity extends Activity {
         File single = dir == null ? null : new File(dir, Config.WALLPAPER_NAME);
         if (single != null && single.isFile()) images.add(0, single);
         String[] labels = new String[images.size() + 1];
-        for (int i = 0; i < images.size(); i++) labels[i] = images.get(i).getName();
+        java.util.Map<String, String> captions = dir == null ? java.util.Collections.emptyMap()
+                : WallpaperCaptions.read(new File(dir, "wallpapers"));
+        for (int i = 0; i < images.size(); i++) {
+            String name = images.get(i).getName();
+            String caption = captions.get(name);
+            labels[i] = caption != null ? caption : name;
+        }
         labels[images.size()] = getString(R.string.wallpaper_none);
         String current = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
         int checked = "none".equals(current) ? images.size()
@@ -209,13 +225,16 @@ public final class LauncherSettingsActivity extends Activity {
                     changed();
                     Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
                     refresh();
+                    if (pickOnly) finish();
                 })
+                .setOnCancelListener(d -> { if (pickOnly) finish(); })
                 .setNeutralButton(R.string.wallpaper_theme_default, (dialog, which) -> {
                     choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
                     changed();
                     refresh();
+                    if (pickOnly) finish();
                 })
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(android.R.string.cancel, (d, w) -> { if (pickOnly) finish(); })
                 .show();
     }
 

@@ -28,5 +28,8 @@
   "app_glow": false,
   "glass_style": "rim",
   "show_network_pill": false,
-  "focus_overshoot": false
+  "focus_overshoot": false,
+  "hidden_apps": [
+    "com.mediatek.wwtv.mediaplayer"
+  ]
 }
