@@ -1,0 +1,32 @@
+{
+  "dock_apps": [
+    "com.google.android.youtube.tv",
+    "com.netflix.ninja",
+    "com.amazon.amazonvideo.livingroom",
+    "com.crunchyroll.crunchyroid",
+    "com.spotify.tv.android"
+  ],
+  "app_banners": [
+    "com.netflix.ninja=banner_mtv_netflix",
+    "com.google.android.youtube.tv=banner_mtv_youtube",
+    "com.amazon.amazonvideo.livingroom=banner_mtv_prime_video",
+    "com.crunchyroll.crunchyroid=banner_mtv_crunchyroll",
+    "com.spotify.tv.android=banner_mtv_spotify",
+    "com.valvesoftware.steamlink=banner_mtv_steam_link",
+    "org.videolan.vlc=banner_mtv_vlc",
+    "psplay.grill.com=banner_mtv_ps_remote_play"
+  ],
+  "columns": 5,
+  "dock_row": false,
+  "always_show_names": true,
+  "background_color": "#0B1A8C",
+  "wallpaper": true,
+  "show_greeting": false,
+  "dock_title": false,
+  "dock_band": false,
+  "ambient_glow": false,
+  "app_glow": false,
+  "glass_style": "rim",
+  "show_network_pill": false,
+  "focus_overshoot": false
+}
