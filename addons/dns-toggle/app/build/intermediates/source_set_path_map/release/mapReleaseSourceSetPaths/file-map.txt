@@ -1,8 +1,0 @@
-com.vondor.dnstoggle.app-pngs-0 /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/build/generated/res/pngs/release
-com.vondor.dnstoggle.app-resValues-1 /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/build/generated/res/resValues/release
-com.vondor.dnstoggle.app-packageReleaseResources-2 /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
-com.vondor.dnstoggle.app-packageReleaseResources-3 /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
-com.vondor.dnstoggle.app-merged-not-compiled-resources-4 /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/build/intermediates/merged-not-compiled-resources/release
-com.vondor.dnstoggle.app-release-5 /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/build/intermediates/merged_res/release/mergeReleaseResources
-com.vondor.dnstoggle.app-main-6 /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/main/res
-com.vondor.dnstoggle.app-release-7 /srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/src/release/res

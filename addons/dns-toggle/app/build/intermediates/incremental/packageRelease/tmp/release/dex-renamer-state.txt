@@ -1,4 +1,0 @@
-#Thu Dec 03 18:32:06 CET 2026
-base.0=/srv/data/Coding/Vondor/cleanyourtv/addons/dns-toggle/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
-renamed.0=classes.dex
-path.0=classes.dex

@@ -1,9 +1,0 @@
-R_DEF: Internal format may change without notice
-local
-drawable banner
-string app_name
-string no_permission
-string state_off
-string state_on
-string turn_off
-string turn_on

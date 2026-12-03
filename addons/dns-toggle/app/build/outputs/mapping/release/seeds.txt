@@ -1,2 +1,0 @@
-com.vondor.dnstoggle.MainActivity
-com.vondor.dnstoggle.MainActivity: MainActivity()
