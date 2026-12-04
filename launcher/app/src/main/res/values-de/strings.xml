@@ -60,6 +60,7 @@
     <string name="rows_below_dock_label">Zeilen unter dem Dock</string>
     <string name="dock_opacity_label">Deckkraft der Dock-Leiste</string>
     <string name="wallpaper_label">Hintergrundbild</string>
+    <string name="brightness_button">Helligkeit</string>
     <string name="wallpaper_button">Hintergrund</string>
     <string name="wallpaper_state">Hintergrundbild: %1$s</string>
     <string name="wallpaper_none">Keines</string>

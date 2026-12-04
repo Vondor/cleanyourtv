@@ -374,6 +374,14 @@
                     android:nextFocusDown="@+id/grid" />
 
                 <TextView
+                    android:id="@+id/btnBrightness"
+                    style="@style/TopButton"
+                    android:visibility="gone"
+                    android:text="@string/brightness_button"
+                    android:drawableStart="@drawable/ic_brightness"
+                    android:nextFocusDown="@+id/grid" />
+
+                <TextView
                     android:id="@+id/btnWallpaper"
                     style="@style/TopButton"
                     android:visibility="gone"

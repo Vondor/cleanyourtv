@@ -865,6 +865,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 && !WallpaperRotation.images(new File(themeDir, "wallpapers")).isEmpty() ? View.VISIBLE : View.GONE);
         btnWallpaper.setOnClickListener(v -> startActivityForResult(new Intent(this, LauncherSettingsActivity.class)
                 .putExtra(LauncherSettingsActivity.EXTRA_PICK_WALLPAPER, true), LAUNCHER_SETTINGS_REQUEST));
+        // Fork: a Brightness pill that opens the projector's own brightness-mode picker (theme key
+        // "brightness_shortcut": "package/.Activity"), e.g. the WiMiUS G2's Standard / ECO / High performance.
+        View btnBrightness = findViewById(R.id.btnBrightness);
+        String brightness = WindowMode.themeString(this, "brightness_shortcut");
+        ComponentName brightnessTarget = brightness == null ? null : ComponentName.unflattenFromString(brightness);
+        btnBrightness.setVisibility(brightnessTarget != null ? View.VISIBLE : View.GONE);
+        if (brightnessTarget != null) btnBrightness.setOnClickListener(v -> open(new Intent()
+                .setComponent(brightnessTarget).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         btnReorder = findViewById(R.id.btnReorder);
         btnReorder.setOnClickListener(v -> toggleReorder());
         btnReorder.setVisibility(cfg.reorderButton ? View.VISIBLE : View.GONE);

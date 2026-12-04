@@ -44,23 +44,36 @@ final class WindowMode {
         @Override public void onReceive(Context c, Intent i) { hide(false); }
     };
 
+    /** The theme overlay's config.json, or null when there is none or it is not JSON. */
+    static JSONObject themeJson(Context context) {
+        try {
+            File dir = Config.dir(context);
+            File f = dir == null ? null : new File(dir, "config.json");
+            if (f == null || !f.isFile() || f.length() >= 64 * 1024) return null;
+            byte[] b = new byte[(int) f.length()];
+            try (FileInputStream in = new FileInputStream(f)) { int n = 0; while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; } }
+            return new JSONObject(new String(b, StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** A non-empty string key of the theme's config.json, or null. */
+    static String themeString(Context context, String key) {
+        JSONObject json = themeJson(context);
+        String v = json == null ? "" : json.optString(key, "").trim();
+        return v.isEmpty() ? null : v;
+    }
+
     WindowMode(Context context, ViewGroup root) {
         this.root = root;
         boolean on = false;
         long idle = 60_000L;
-        try {
-            File dir = Config.dir(context);
-            File f = dir == null ? null : new File(dir, "config.json");
-            if (f != null && f.isFile() && f.length() < 64 * 1024) {
-                byte[] b = new byte[(int) f.length()];
-                try (FileInputStream in = new FileInputStream(f)) { int n = 0; while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; } }
-                JSONObject json = new JSONObject(new String(b, StandardCharsets.UTF_8));
-                on = json.optBoolean("window_mode", false);
-                soundOn = json.optBoolean("window_mode_sound", true);
-                idle = Math.max(0, json.optLong("window_mode_idle_s", 60)) * 1000L;
-            }
-        } catch (Exception ignored) {
-            // no overlay, or not JSON: stay off
+        JSONObject json = themeJson(context);
+        if (json != null) {
+            on = json.optBoolean("window_mode", false);
+            soundOn = json.optBoolean("window_mode_sound", true);
+            idle = Math.max(0, json.optLong("window_mode_idle_s", 60)) * 1000L;
         }
         enabled = on;
         idleMs = idle;
