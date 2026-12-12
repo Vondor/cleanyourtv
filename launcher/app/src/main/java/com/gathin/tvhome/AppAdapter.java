@@ -342,6 +342,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
         items.clear();
         items.addAll(fresh);
+        TileShare.publish(items);   // fork: the phone remote's app grid
         notifyDataSetChanged();
     }
 

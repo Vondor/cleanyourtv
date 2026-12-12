@@ -33,5 +33,6 @@
     "com.mediatek.wwtv.mediaplayer",
     "com.mediatek.wwtv.tvcenter",
     "com.mitv.gallery"
-  ]
+  ],
+  "share_apps": true
 }
