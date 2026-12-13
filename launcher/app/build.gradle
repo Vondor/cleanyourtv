@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
+// Every build carries its own number (Vondor's fork; Agent-Teams general/rules/versioning.md).
+def buildVersion = providers.exec {
+    commandLine 'sh', rootProject.file('build-version.sh').path
+}.standardOutput.asText.get().trim().split(' ')
+
 android {
     namespace 'com.gathin.tvhome'
     compileSdk 34
@@ -13,8 +18,9 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 17
-        versionName '3.6-vondor.3'
+        // <major>.YYMMDD.N from git (fork only), see ../build-version.sh. Never edit these by hand.
+        versionCode buildVersion[1].toInteger()
+        versionName buildVersion[0]
     }
 
     buildTypes {
